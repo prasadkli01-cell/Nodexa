@@ -45,7 +45,7 @@ dialog>*{margin-bottom:10px}
 button.icon{width:44px;min-width:44px;padding:0;background:transparent;border:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
 button:disabled{opacity:.35}
 .top{display:flex;align-items:center;gap:2px;flex:none}
-.top h1{flex:1}
+.top h1{flex:1;display:flex;align-items:center;margin:4px 0}.top h1 img{width:158px;height:auto;max-height:44px;object-fit:contain;object-position:left center;display:block}
 #editor{padding:8px 8px 12px;gap:8px}
 #stage{flex:1;min-height:0;position:relative}
 #board{width:100%;height:100%;display:block;border:1px solid var(--edge);border-radius:16px}
@@ -83,7 +83,7 @@ button:disabled{opacity:.35}
 <body>
 <div id="lock" class="screen" hidden><h1>Nodexa</h1><input id="pinIn" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" aria-label="PIN"><button id="unlock" class="gold">Unlock</button></div>
 <main id="home" class="screen">
-  <div class="top"><h1>Nodexa</h1><button id="homeMenu" class="icon" aria-label="Menu" title="Menu"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div class="top"><h1><img src="nodexa-title.png" alt="Nodexa"></h1><button id="homeMenu" class="icon" aria-label="Menu" title="Menu"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
   <input id="search" placeholder="Search maps and notes" aria-label="Search maps and notes">
   <div id="list"></div>
   <button id="new" class="gold">+ New map</button>
