@@ -33,6 +33,16 @@ h1{margin:4px 0;font-size:32px;color:var(--head);text-shadow:0 0 22px rgba(245,1
 .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:10px}
 #board{flex:1;min-height:0;width:100%;touch-action:none;user-select:none;border-radius:16px}
 #board path,#board circle{transition:opacity .2s}
+.screen:not([hidden]){animation:screenIn .22s ease-out both}
+@keyframes screenIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+dialog{transition:opacity .18s,transform .18s}
+dialog[open]{animation:dialogIn .22s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dialogIn{from{opacity:0;transform:translateX(18px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+#side{position:fixed;right:0;top:0;bottom:0;margin:0;height:100dvh;max-height:100dvh;transform:translateX(100%);opacity:0;transition:transform .25s ease,opacity .2s}
+#side[open]{transform:translateX(0);opacity:1}
+#dock button,#tools button{transition:transform .12s,background .18s}
+#dock button:active,#tools button:active{transform:scale(.94)}
+#world g[data-id]{transition:opacity .15s}
 #name{flex:1;min-width:0}
 #hint{margin:0;font-size:12px;color:var(--mute);text-align:center}
 dialog{background:var(--solid);color:var(--text);border:1px solid #ffc933;border-radius:18px;width:92%;max-width:420px;max-height:86dvh}
@@ -46,6 +56,8 @@ button.icon{width:44px;min-width:44px;padding:0;background:transparent;border:0;
 button:disabled{opacity:.35}
 .top{display:flex;align-items:center;gap:2px;flex:none}
 .top h1{flex:1;display:flex;align-items:center;margin:4px 0}.top h1 img{width:158px;height:auto;max-height:44px;object-fit:contain;object-position:left center;display:block}
+#home .top h1{position:relative;padding-bottom:13px}
+#home .top h1:after{content:"Connect your thoughts";position:absolute;left:0;bottom:0;font-size:10px;font-weight:400;letter-spacing:.4px;color:var(--mute);text-shadow:none}
 #editor{padding:8px 8px 12px;gap:8px}
 #stage{flex:1;min-height:0;position:relative}
 #board{width:100%;height:100%;display:block;border:1px solid var(--edge);border-radius:16px}
@@ -60,7 +72,13 @@ button:disabled{opacity:.35}
 #side[open]{display:flex;flex-direction:column;gap:6px;overflow:auto}
 #side>*{margin:0;flex:none}
 #side button{display:flex;align-items:center;gap:14px;text-align:left;border:0;box-shadow:none;background:transparent}
-#side h2{color:var(--head);margin:0 0 10px 12px}
+#side h2{color:var(--head);margin:0 0 2px 12px}
+#side .brand-title{display:block;width:150px;max-height:42px;object-fit:contain;object-position:left center;margin:0 0 0 10px}
+#side .tagline{font-size:11px;color:var(--mute);margin:0 0 12px 12px}
+#sideHead{display:flex;align-items:center;justify-content:space-between}
+#sideToggle{position:absolute;left:-42px;top:18px;width:40px;height:44px;border-radius:12px 0 0 12px;background:var(--solid);border:1px solid var(--line);border-right:0}
+#side.collapsed{transform:translateX(calc(100% - 1px));opacity:1}
+#side.collapsed #sideToggle svg{transform:rotate(180deg)}
 #dock button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #choices.grid{display:grid;grid-template-columns:repeat(3,1fr)}
 #choices.grid button{height:72px;display:flex;align-items:center;justify-content:center;padding:6px}
@@ -91,13 +109,13 @@ button:disabled{opacity:.35}
 </main>
 <main id="editor" class="screen" hidden>
   <div class="top"><button id="back" class="icon" aria-label="Back" title="Back"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><input id="name" aria-label="Map name"><button id="undo" class="icon" aria-label="Undo" title="Undo"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-4"/></svg></button><button id="redo" class="icon" aria-label="Redo" title="Redo"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H9a5 5 0 000 10h4"/></svg></button><button id="menu" class="icon" aria-label="Menu" title="Menu"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
-  <div id="stage"><svg id="board"><defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" style="fill:var(--line)"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/><g id="world"></g></svg><p id="hint"></p><div id="tools"><button id="zin" class="icon" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span id="pct">100%</span><button id="zout" class="icon" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fit" class="icon" aria-label="Fit screen" title="Fit screen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="tidy" class="icon" aria-label="Tidy layout" title="Tidy layout"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button id="lockMap" class="icon" aria-label="Lock boxes" title="Lock boxes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg></button></div></div>
-  <div id="dock"><button id="child" class="gold"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button><button id="edit"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Note</button><button id="shape"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg>Shape</button><button id="color"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>Colour</button><button id="remove"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Delete</button></div>
+  <div id="stage"><svg id="board"><defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" style="fill:var(--line)"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/><g id="world"></g></svg><p id="hint"></p><div id="tools"><button id="zin" class="icon" aria-label="Zoom in" title="Zoom in"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span id="pct">100%</span><button id="zout" class="icon" aria-label="Zoom out" title="Zoom out"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fit" class="icon" aria-label="Fit screen" title="Fit screen"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="randomTool" class="icon" aria-label="Random layout" title="Random layout"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h11M4 17h7M17 4l4 4-4 4M14 14l4 4-4 4"/></svg></button><button id="tidy" class="icon" aria-label="Tidy layout" title="Tidy layout"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button id="lockMap" class="icon" aria-label="Lock boxes" title="Lock boxes"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg></button></div></div>
+  <div id="dock"><button id="remove"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Delete</button><button id="child" class="gold"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button><button id="edit"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Note</button><button id="shape"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg>Shape</button><button id="color"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>Colour</button></div>
   <div id="multiBar" hidden><button id="mAll"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v8H4V4h11"/></svg>All</button><button id="mColor"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>Colour</button><button id="mShape"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg>Shape</button><button id="mCopy"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Duplicate</button><button id="mDelete"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Delete</button><button id="mAlign"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16M8 6h12M8 12h8M8 18h10"/></svg>Align</button><button id="mLink"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M10 6l2-2a4 4 0 016 6l-2 2M14 18l-2 2a4 4 0 01-6-6l2-2"/></svg>Connect</button><button id="mNew"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM12 11v6M9 14h6"/></svg>New map</button><button id="mClose"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Cancel</button></div>
 </main>
-<dialog id="side"><h2>Nodexa</h2><button id="study"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4zM7 10v6c3 2 7 2 10 0v-6"/></svg>Study mode</button><button id="focus"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Focus</span></button><button id="random"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h11M4 17h7M17 4l4 4-4 4M14 14l4 4-4 4"/></svg>Random layout</button><button id="theme"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>Themes</button><button id="pin"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg>App lock</button><button id="pdf"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Export PDF</button><button id="png"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Export image</button><button id="bin"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Recycle bin</button><button id="export"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Export backup</button><button id="import"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Import backup</button><button id="sideClose"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button></dialog>
+<dialog id="side"><button id="sideToggle" class="icon" aria-label="Hide sidebar" title="Hide sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><img class="brand-title" src="nodexa-title.png" alt="Nodexa"><p class="tagline">Connect your thoughts</p><button id="study"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8l9-4 9 4-9 4zM7 10v6c3 2 7 2 10 0v-6"/></svg>Study mode</button><button id="focus"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Focus</span></button><button id="theme"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3s7 7 7 11a7 7 0 01-14 0c0-4 7-11 7-11z"/></svg>Themes</button><button id="pin"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg>App lock</button><button id="pdf"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Export PDF</button><button id="png"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg>Export image</button><button id="bin"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Recycle bin</button><button id="export"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Export backup</button><button id="import"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Import backup</button><button id="sideClose"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button></dialog>
 <input type="file" id="file" hidden>
-<dialog id="pick"><h3 id="pickTitle"></h3><div id="choices" class="stack"></div><button id="pickClose">Close</button></dialog>
+<dialog id="pick"><h3 id="pickTitle"></h3><div id="choices" class="stack"></div><div id="themeActions" class="row" hidden><button id="themeCancel">Cancel</button><button id="themeSave" class="gold">Save &amp; Apply</button></div><button id="pickClose">Close</button></dialog>
 <dialog id="cards"><p id="count"></p><div id="card"></div><button id="flip" class="gold">Show answer</button><div class="row"><button id="again">Again</button><button id="got">Got it</button></div><button id="stop">Close</button></dialog>
 <dialog id="pinDlg"><label>New PIN (4 to 8 digits, empty removes it)<input id="pinNew" type="password" inputmode="numeric" maxlength="8"></label><p>A forgotten PIN cannot be recovered. Export a backup first.</p><div class="row"><button id="pinCancel">Cancel</button><button id="pinSave" class="gold">Save</button></div></dialog>
 <dialog id="ren"><label>Map name<input id="renName" maxlength="60"></label><div class="row"><button id="renCancel">Cancel</button><button id="renSave" class="gold">Save</button></div></dialog>
@@ -184,7 +202,8 @@ function openMap(m){
 }
 const byId=id=>map.nodes.find(n=>n.id===id);
 function snapshot(){future=[];history.push(JSON.stringify({nodes:map.nodes,links:map.links}));if(history.length>50)history.shift()}
-function sides(n){return[[n.x+W/2,n.y,0,-1],[n.x+W/2,n.y+H,0,1],[n.x,n.y+H/2,-1,0],[n.x+W,n.y+H/2,1,0]]}
+function boxSize(n){const text=(n.label||'');const width=Math.max(W,Math.min(280,Math.max(8,Math.min(text.length,31))*8.2+30));const chars=Math.max(12,Math.floor((width-24)/8));const rows=Math.max(1,Math.ceil(text.length/chars));return{w:width,h:Math.max(H,rows*22+18)}}
+function sides(n){const z=boxSize(n),w=z.w,h=z.h;return[[n.x+w/2,n.y,0,-1],[n.x+w/2,n.y+h,0,1],[n.x,n.y+h/2,-1,0],[n.x+w,n.y+h/2,1,0]]}
 function route(a,b){
   let best;
   for(const p of sides(a))for(const q of sides(b)){
@@ -199,17 +218,7 @@ function route(a,b){
   const arrow=`M${q[0]} ${q[1]}L${q[0]+q[2]*10-q[3]*6} ${q[1]+q[3]*10+q[2]*6}L${q[0]+q[2]*10+q[3]*6} ${q[1]+q[3]*10-q[2]*6}Z`;
   return{d:`M${p[0]} ${p[1]}C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${end[0]} ${end[1]}`,arrow,mid,p,q};
 }
-function lines(t){
-  const words=t.split(/\s+/),out=[''];
-  for(let w of words){
-    const i=out.length-1;
-    if((out[i]+' '+w).trim().length<=16)out[i]=(out[i]+' '+w).trim();
-    else if(out[i])out.push(w);else out[i]=w;
-  }
-  const cut=out.slice(0,2).map(s=>s.length>16?s.slice(0,15)+'…':s);
-  if(out.length>2&&!cut[1].endsWith('…'))cut[1]=cut[1].slice(0,15)+'…';
-  return cut;
-}
+function lines(t,n){const chars=Math.max(12,Math.floor((boxSize(n).w-24)/8)),out=[];for(let i=0;i<(t||'').length;i+=chars)out.push(t.slice(i,i+chars));return out.length?out:[''];}
 let view={x:0,y:0,k:1};
 function applyView(){
   const t=`translate(${view.x} ${view.y}) scale(${view.k})`;
@@ -245,24 +254,24 @@ function draw(){
   });
   for(const n of map.nodes){
     if(gone.has(n.id))continue;
-    const c=COLORS[(n.c||0)%6],t=lines(n.label),root=n===map.nodes[0],S=SHAPES[(n.s||0)%8];
+    const c=COLORS[(n.c||0)%6],t=lines(n.label,n),root=n===map.nodes[0],S=SHAPES[(n.s||0)%8],z=boxSize(n);
     h+=`<g data-id="${+n.id}" transform="translate(${+n.x} ${+n.y})" opacity="${dim(n.id)}">`;
-    h+=`<path d="${S}" fill="none" stroke="${c}" stroke-width="${n.id===sel?16:10}" opacity="${n.id===sel?.35:.18}"/>`;
-    h+=`<path d="${S}" style="fill:${root?c:n.id===sel?'var(--on)':'var(--node)'}" stroke="${root&&n.id===sel?'#fff':c}" stroke-width="${n.id===sel?4:2}"/>`;
-    t.forEach((s,i)=>h+=`<text x="70" y="${30+(i-(t.length-1)/2)*18+5}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${root?'#14100a':'var(--text)'}">${esc(s)}</text>`);
+    h+=`<g transform="scale(${z.w/140} ${z.h/60})"><path d="${S}" fill="none" stroke="${c}" stroke-width="${n.id===sel?16:10}" opacity="${n.id===sel?.35:.18}"/>`;
+    h+=`<path d="${S}" style="fill:${root?c:n.id===sel?'var(--on)':'var(--node)'}" stroke="${root&&n.id===sel?'#fff':c}" stroke-width="${n.id===sel?4:2}"/></g>`;
+    t.forEach((s,i)=>h+=`<text x="${z.w/2}" y="${z.h/2+(i-(t.length-1)/2)*18+5}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${root?'#14100a':'var(--text)'}">${esc(s)}</text>`);
     if(wire&&wire.over===n.id)h+=`<path d="${S}" fill="none" stroke="#4f8cff" stroke-width="8" opacity=".6"/>`;
-    if(multi.has(n.id))h+=`<rect x="-10" y="-12" width="160" height="84" rx="14" fill="rgba(79,140,255,.18)" stroke="#4f8cff" stroke-width="2" stroke-dasharray="6 5"/>`;
-    if(n.note)h+=`<circle cx="128" cy="8" r="6" fill="#ffc933"/>`;
+    if(multi.has(n.id))h+=`<rect x="-10" y="-12" width="${z.w+20}" height="${z.h+24}" rx="14" fill="rgba(79,140,255,.18)" stroke="#4f8cff" stroke-width="2" stroke-dasharray="6 5"/>`;
+    if(n.note)h+=`<circle cx="${z.w/2}" cy="${z.h+8}" r="4" fill="#ff3b4f" stroke="var(--solid)" stroke-width="1.5"/>`;
     const list=tasks(n),count=(kids.get(n.id)||[]).length;
     if(list.length)h+=`<rect x="4" y="-10" width="42" height="20" rx="10" style="fill:var(--solid)" stroke="${c}"/><text x="25" y="4" text-anchor="middle" font-size="12" style="fill:var(--text)">${list.filter(t=>t.d).length}/${list.length}</text>`;
-    if(count&&!showAll&&(n.closed||n.id===sel))h+=`<g data-fold="${+n.id}"><circle cx="128" cy="60" r="11" style="fill:var(--solid)" stroke="${c}" stroke-width="2"/><text x="128" y="64" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text)">${n.closed?'+'+count:'−'}</text><circle cx="128" cy="60" r="17" fill="transparent"/></g>`;
+    if(count&&!showAll&&(n.closed||n.id===sel))h+=`<g data-fold="${+n.id}"><circle cx="${z.w-12}" cy="${z.h/2}" r="11" style="fill:var(--solid)" stroke="${c}" stroke-width="2"/><text x="${z.w-12}" y="${z.h/2+4}" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--text)">${n.closed?'+'+count:'−'}</text><circle cx="${z.w-12}" cy="${z.h/2}" r="17" fill="transparent"/></g>`;
     h+='</g>';
   }
-  const port=(x,y,o,attr)=>`<circle cx="${x}" cy="${y}" r="6" style="fill:var(--solid);stroke:var(--text)" stroke-width="2.5" opacity="${o}"/>`+(attr?`<circle ${attr} cx="${x}" cy="${y}" r="${12/view.k}" fill="transparent"/>`:'');
+  const port=(x,y,o,attr)=>`<circle cx="${x}" cy="${y}" r="3.5" style="fill:var(--solid);stroke:var(--text)" stroke-width="1.5" opacity="${o}"/>`+(attr?`<circle ${attr} cx="${x}" cy="${y}" r="${12/view.k}" fill="transparent"/>`:'');
   for(const[p,o]of used)h+=port(p[0],p[1],o);
   if(wire){
     const a=wire.from,dx=a[2]*60,dy=a[3]*60;
-    h+=`<path d="M${a[0]} ${a[1]}C${a[0]+dx} ${a[1]+dy} ${wire.x-dx} ${wire.y-dy} ${wire.x} ${wire.y}" fill="none" stroke="#4f8cff" stroke-width="3" stroke-dasharray="7 6"/><circle cx="${wire.x}" cy="${wire.y}" r="7" fill="#4f8cff"/>`;
+    h+=`<path d="M${a[0]} ${a[1]}C${a[0]+dx} ${a[1]+dy} ${wire.x-dx} ${wire.y-dy} ${wire.x} ${wire.y}" fill="none" stroke="#4f8cff" stroke-width="3" stroke-dasharray="7 6"/><circle cx="${wire.x}" cy="${wire.y}" r="4" fill="#4f8cff"/>`;
   }
   const s=byId(sel);
   if(s&&!locked&&!multi.size)sides(s).forEach((p,i)=>h+=port(p[0],p[1],1,`data-port="${i}"`));
@@ -277,7 +286,7 @@ function fit(){
   const r=$('board').getBoundingClientRect();
   const off=hidden(),seen=map.nodes.filter(n=>!off.has(n.id));
   const xs=seen.map(n=>n.x),ys=seen.map(n=>n.y);
-  const x0=Math.min(...xs)-20,y0=Math.min(...ys)-20,w=Math.max(...xs)+W+20-x0,h=Math.max(...ys)+H+20-y0;
+  const x0=Math.min(...xs)-20,y0=Math.min(...ys)-20,w=Math.max(...map.nodes.filter(n=>!off.has(n.id)).map(n=>n.x+boxSize(n).w))+20-x0,h=Math.max(...map.nodes.filter(n=>!off.has(n.id)).map(n=>n.y+boxSize(n).h))+20-y0;
   view.k=Math.max(.25,Math.min(1,r.width/w,r.height/h));
   view.x=(r.width-w*view.k)/2-x0*view.k;view.y=(r.height-h*view.k)/2-y0*view.k;
   applyView();
@@ -288,16 +297,16 @@ function tidy(){
     seen.add(n.id);
     const kids=[];
     for(const[a,b]of map.links){const o=a===n.id?b:b===n.id?a:null;if(o!==null&&!seen.has(o)&&byId(o)){seen.add(o);kids.push(byId(o))}}
-    n.x=depth*200;
-    if(!kids.length){n.y=row++*90;return}
+    n.x=depth*(Math.max(...map.nodes.map(x=>boxSize(x).w))+50);
+    if(!kids.length){n.y=row++*(Math.max(...map.nodes.map(x=>boxSize(x).h))+30);return}
     kids.forEach(k=>place(k,depth+1));
     n.y=(kids[0].y+kids[kids.length-1].y)/2;
   };
   for(const n of map.nodes)if(!seen.has(n.id))place(n,0);
 }
 function random(){
-  const cols=Math.max(2,Math.ceil(Math.sqrt(map.nodes.length/2))),cells=[];
-  for(let i=0;i<cols*Math.ceil(map.nodes.length/cols)+cols;i++)cells.push([(i%cols)*200,Math.floor(i/cols)*120]);
+  const cols=Math.max(2,Math.ceil(Math.sqrt(map.nodes.length/2))),cells=[],cw=Math.max(...map.nodes.map(n=>boxSize(n).w))+50,ch=Math.max(...map.nodes.map(n=>boxSize(n).h))+40;
+  for(let i=0;i<cols*Math.ceil(map.nodes.length/cols)+cols;i++)cells.push([(i%cols)*cw,Math.floor(i/cols)*ch]);
   cells.sort(()=>Math.random()-.5);
   map.nodes.forEach((n,i)=>{n.x=cells[i][0]+Math.round(Math.random()*3)*10;n.y=cells[i][1]+Math.round(Math.random()*3)*10});
 }
@@ -307,7 +316,7 @@ const board=$('board'),pts=new Map();let drag=null,pinch=null,press=0,pressAt=nu
 const multi=new Set();
 const local=e=>{const r=board.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 board.onpointerdown=e=>{
-  clearTimeout(press);holdAt=null;pressAt=null;
+  e.preventDefault();clearTimeout(press);holdAt=null;pressAt=null;
   board.setPointerCapture(e.pointerId);const p=local(e);pts.set(e.pointerId,p);
   if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,...view};drag=null;wire=null;draw();return}
   const t=e.target,x=(p.x-view.x)/view.k,y=(p.y-view.y)/view.k;
@@ -342,7 +351,7 @@ board.onpointerdown=e=>{
   },400);
 };
 board.onpointermove=e=>{
-  if(!pts.has(e.pointerId))return;
+  if(!pts.has(e.pointerId))return;e.preventDefault();
   const p=local(e);pts.set(e.pointerId,p);
   if(pressAt&&Math.hypot(p.x-pressAt.x,p.y-pressAt.y)>8){clearTimeout(press);pressAt=null}
   if(holdAt&&Math.hypot(p.x-holdAt.x,p.y-holdAt.y)>8){clearTimeout(press);holdAt=null}
@@ -376,7 +385,7 @@ function release(e,cancelled){
   clearTimeout(press);holdAt=null;
   if(drag&&drag.marquee){
     const m=drag.marquee,l=Math.min(m.x0,m.x1),r=Math.max(m.x0,m.x1),t=Math.min(m.y0,m.y1),b=Math.max(m.y0,m.y1),off=hidden();
-    if(!cancelled)for(const n of map.nodes)if(!off.has(n.id)&&n.x<r&&n.x+W>l&&n.y<b&&n.y+H>t)multi.add(n.id);
+    if(!cancelled)for(const n of map.nodes)if(!off.has(n.id)&&n.x<r&&n.x+boxSize(n).w>l&&n.y<b&&n.y+boxSize(n).h>t)multi.add(n.id);
     drag=null;picked=null;draw();return;
   }
   if(drag&&drag.group!==undefined){
@@ -413,13 +422,14 @@ function zoom(f){
 }
 $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
 $('lockMap').onclick=()=>{locked=!locked;$('lockMap').classList.toggle('on',locked);draw()};
-const openSide=()=>{const editing=!!map;['study','focus','random','pdf','png'].forEach(i=>$(i).style.display=editing?'':'none');$('side').showModal()};
+const openSide=()=>{const editing=!!map;['study','focus','pdf','png'].forEach(i=>$(i).style.display=editing?'':'none');$('side').classList.remove('collapsed');$('side').show()};
+$('sideToggle').onclick=()=>{$('side').classList.toggle('collapsed');$('sideToggle').setAttribute('aria-label',$('side').classList.contains('collapsed')?'Show sidebar':'Hide sidebar')};
 $('menu').onclick=$('homeMenu').onclick=openSide;
 $('sideClose').onclick=()=>$('side').close();
-$('side').addEventListener('click',e=>{const r=$('side').getBoundingClientRect();if(e.target.closest('button')||e.clientX<r.left)$('side').close()},true);
+$('side').addEventListener('click',e=>{const r=$('side').getBoundingClientRect();if(!e.target.closest('#sideToggle')&&(e.target.closest('button')||e.clientX<r.left))$('side').close()},true);
 $('child').onclick=()=>change(()=>{
-  const p=byId(sel),id=uid();p.closed=false;let x=p.x+200,y=p.y;
-  while(map.nodes.some(n=>Math.abs(n.x-x)<W&&Math.abs(n.y-y)<H+10))y+=80;
+  const p=byId(sel),id=uid();p.closed=false;let x=p.x+boxSize(p).w+60,y=p.y;
+  while(map.nodes.some(n=>Math.abs(n.x-x)<boxSize(n).w&&Math.abs(n.y-y)<boxSize(n).h+10))y+=Math.max(80,boxSize(p).h+30);
   map.nodes.push({id,label:'New idea',x,y,c:p===map.nodes[0]?map.nodes.length%6:p.c||0,s:0});
   map.links.push([sel,id]);
 });
@@ -472,7 +482,7 @@ $('mCopy').onclick=()=>{
 function align(column){
   const list=chosenNodes().sort((a,b)=>column?a.y-b.y:a.x-b.x);
   const x=Math.min(...list.map(n=>n.x)),y=Math.min(...list.map(n=>n.y));
-  change(()=>list.forEach((n,i)=>{n.x=column?x:x+i*(W+30);n.y=column?y+i*(H+30):y}));
+  change(()=>list.forEach((n,i)=>{n.x=column?x:x+i*(Math.max(...list.map(n=>boxSize(n).w))+30);n.y=column?y+i*(Math.max(...list.map(n=>boxSize(n).h))+30):y}));
 }
 $('mAlign').onclick=()=>pick('Align '+multi.size+' boxes',[['↓ Column','One below another',()=>align(true)],['→ Row','Side by side',()=>align(false)]]);
 $('mLink').onclick=()=>{joining=true;draw()};
@@ -482,7 +492,7 @@ $('mNew').onclick=()=>{
   data.maps.unshift(m);persist();openMap(m);
 };
 $('tidy').onclick=()=>{change(tidy);fit()};
-$('random').onclick=()=>{change(random);fit()};
+$('randomTool').onclick=()=>{change(random);fit()};
 $('fit').onclick=fit;
 function travel(from,to){
   const x=from.pop();if(!x)return;
@@ -494,8 +504,8 @@ $('name').oninput=()=>{map.name=$('name').value||'Untitled';persist()};
 $('back').onclick=home;
 $('search').oninput=home;
 function pick(title,items){
-  $('pickTitle').textContent=title;const box=$('choices');box.textContent='';box.classList.remove('grid');
-  for(const[name,sub,fn]of items){const b=document.createElement('button');b.innerHTML=`<strong>${name}</strong>`+(sub?`<br><small>${sub}</small>`:'');b.style.padding='10px';b.onclick=()=>{$('pick').close();fn()};box.append(b)}
+  $('themeActions').hidden=true;$('pickTitle').textContent=title;const box=$('choices');box.textContent='';box.classList.remove('grid');
+  for(const[name,sub,fn]of items){const b=document.createElement('button');b.innerHTML=`<strong>${name}</strong>`+(sub?`<br><small>${sub}</small>`:'');b.style.padding='10px';b.onclick=()=>{if(!$('pickTitle').textContent.startsWith('Themes'))$('pick').close();fn()};box.append(b)}
   $('pick').showModal();
 }
 $('pickClose').onclick=()=>$('pick').close();
@@ -511,13 +521,18 @@ $('new').onclick=()=>pick('Choose a template',[
   ['Project plan','Goals, tasks, deadlines',()=>create('Project plan',['Goals','Tasks','Deadlines'])],
   ['Video script','Hook, story, call to action',()=>create('Video script',['Hook','Story','Call to action'])],
   ['Blank map','Start from one idea',()=>create('New map',[])]]);
-$('theme').onclick=()=>pick('Themes',[
+let themeDraft=null,themeOriginal=null;
+$('theme').onclick=()=>{themeOriginal=data.theme;themeDraft=data.theme;pick('Themes · Preview', [
   ['midnight','Midnight gold','#111836','#ffc933','M20 14A8 8 0 1110 4a7 7 0 0010 10z'],
   ['amoled','AMOLED black','#000','#4fd8ff','M7 3h10v18H7zM11 18h2'],
   ['comic','Gold comic','#f5b50a','#14100a','M13 2L5 14h6l-1 8 9-13h-6z'],
   ['light','Clean light','#fff','#e08a00','M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'],
   ['blueprint','Blueprint','#0b3a75','#fff','M4 4h16v16H4zM4 10h16M10 4v16']
-].map(([id,n,bg,fg,d])=>[`<span style="display:flex;align-items:center;gap:14px;text-align:left"><span style="width:42px;height:42px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${bg};color:${fg};border:1px solid ${fg}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg></span><span style="flex:1">${n}</span><span style="color:#ffc933">${data.theme===id?'✓':''}</span></span>`,'',()=>{data.theme=id;persist();theme()}]));
+].map(([id,n,bg,fg,d])=>[`<span style="display:flex;align-items:center;gap:14px;text-align:left"><span style="width:42px;height:42px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${bg};color:${fg};border:1px solid ${fg}"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${d}"/></svg></span><span style="flex:1">${n}</span><span style="color:#ffc933">${themeDraft===id?'✓':''}</span></span>`,'',()=>{themeDraft=id;data.theme=id;theme();[...$('choices').children].forEach(b=>b.classList.remove('cur'));$('choices').children[['midnight','amoled','comic','light','blueprint'].indexOf(id)].classList.add('cur');$('pickTitle').textContent='Themes · Preview';} ]));};
+$('themeActions').hidden=false;
+$('themeSave').onclick=()=>{data.theme=themeDraft;persist();theme();$('pick').close();themeDraft=null};
+$('themeCancel').onclick=()=>{data.theme=themeOriginal;theme();$('pick').close();themeDraft=null};
+$('pickClose').onclick=()=>{if(themeDraft!==null){data.theme=themeOriginal;theme();themeDraft=null;$('themeActions').hidden=true}$('pick').close()};
 $('focus').onclick=()=>{focus=!focus;$('focus').querySelector('span').textContent=focus?'Exit focus':'Focus';draw()};
 let deck=[],at=0,total=0;
 function show(){
