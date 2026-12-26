@@ -431,7 +431,7 @@ function zoom(f){
 $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
 $('lockMap').onclick=()=>{locked=!locked;$('lockMap').classList.toggle('on',locked);draw()};
 const openSide=()=>{const editing=!!map;['study','focus','pdf','png'].forEach(i=>$(i).style.display=editing?'':'none');$('side').classList.remove('collapsed');if(!$('side').open)$('side').show();};
-const toggleSide=()=>{if($('side').open){$('side').close();$('side').classList.remove('collapsed')}else openSide()};
+let sideCloseTimer;const toggleSide=()=>{const side=$('side');if(side.open){side.classList.add('collapsed');clearTimeout(sideCloseTimer);sideCloseTimer=setTimeout(()=>{side.close();side.classList.remove('collapsed')},260)}else{clearTimeout(sideCloseTimer);openSide()}};
 $('sideToggle').onclick=()=>{$('side').classList.toggle('collapsed');$('sideToggle').setAttribute('aria-label',$('side').classList.contains('collapsed')?'Show sidebar':'Hide sidebar')};
 $('menu').onclick=$('homeMenu').onclick=toggleSide;
 $('toolsToggle').onclick=()=>{const hidden=$('tools').classList.toggle('collapsed');$('toolsToggle').setAttribute('aria-label',hidden?'Show left toolbar':'Hide left toolbar');$('toolsToggle').title=hidden?'Show left toolbar':'Hide left toolbar'};
